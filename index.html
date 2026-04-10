@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>尿床紀錄簿 - 小朋友成長紀錄</title>
+    <meta name="description" content="可愛風的小朋友尿床紀錄網站，透過月曆與積分激勵孩子養成良好習慣。">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="app">
+        <header>
+            <h1>✨ 尿床紀錄簿 ✨</h1>
+            <div style="display: flex; align-items: center; gap: 15px;">
+                <button class="edit-btn" onclick="app.editProfiles()">⚙️ 修改資料</button>
+                <div id="profile-display" class="hidden">
+                    <p>你好, <span id="display-name" style="font-weight: 800; color: var(--primary-color);"></span>!</p>
+                </div>
+            </div>
+        </header>
+
+        <div class="main-layout">
+            <div class="left-panel">
+                <!-- Profile Setup -->
+                <section id="setup-section" class="profile-setup">
+                    <h3>小朋友資料設定</h3>
+                    <div class="child-setup-card">
+                        <div class="input-group">
+                            <label>第一個小朋友</label>
+                            <div style="display: flex; gap: 5px;">
+                                <input type="text" id="child-name-0" placeholder="名字..." style="flex:2">
+                                <select id="child-gender-0" style="flex:1">
+                                    <option value="boy">王子</option>
+                                    <option value="girl">公主</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="child-setup-card">
+                        <div class="input-group">
+                            <label>第二個小朋友</label>
+                            <div style="display: flex; gap: 5px;">
+                                <input type="text" id="child-name-1" placeholder="名字..." style="flex:2">
+                                <select id="child-gender-1" style="flex:1">
+                                    <option value="boy">王子</option>
+                                    <option value="girl">公主</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <button class="btn" onclick="app.saveProfiles()">同步儲存設定!</button>
+                </section>
+
+                <!-- Calendar Section -->
+                <section id="calendar-section" class="hidden">
+                    <div class="child-tabs" id="child-tabs">
+                        <!-- Tabs will be injected by JS -->
+                    </div>
+
+                    <div class="calendar-header">
+                        <h2 id="current-month">2024年 4月</h2>
+                        <div class="goal-setting-header">
+                            <label>目標分數:</label>
+                            <input type="number" id="monthly-goal-input" onchange="app.saveMonthlyGoal()" placeholder="設定目標..." style="width: 70px; padding: 5px;">
+                        </div>
+                        <div class="month-nav">
+                            <button class="btn-sm" onclick="app.changeMonth(-1)">◀</button>
+                            <button class="btn-sm" onclick="app.changeMonth(1)">▶</button>
+                        </div>
+                    </div>
+                    <div class="calendar-grid" id="calendar-grid">
+                        <!-- Days will be injected by JS -->
+                    </div>
+                </section>
+            </div>
+
+            <div class="right-panel">
+                <section id="stats-section" class="hidden">
+                    <div class="stats">
+                        <h3 class="stats-title">🏆 本月小榜單 🏆</h3>
+                        <div class="comparison-container" id="comparison-container">
+                            <!-- Stat cards will be injected by JS -->
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recording Modal -->
+    <div class="modal-overlay" id="modal-overlay" onclick="app.closeModal()">
+        <div class="modal" onclick="event.stopPropagation()">
+            <h3 class="modal-title">昨晚的狀況如何呢？</h3>
+            <div class="options-list">
+                <div class="option-btn" onclick="app.recordStatus(1)">
+                    <div class="icon">🌟</div>
+                    <div class="option-text">
+                        <h4>沒有尿床 / 有起床尿尿</h4>
+                        <span>獲得 4 分！你是最棒的！</span>
+                    </div>
+                </div>
+                <div class="option-btn" onclick="app.recordStatus(2)">
+                    <div class="icon">☁️</div>
+                    <div class="option-text">
+                        <h4>有尿床 / 有起床尿尿</h4>
+                        <span>獲得 3 分！有努力起床喔！</span>
+                    </div>
+                </div>
+                <div class="option-btn" onclick="app.recordStatus(3)">
+                    <div class="icon">🌙</div>
+                    <div class="option-text">
+                        <h4>無尿床 / 沒起床尿尿</h4>
+                        <span>獲得 1 分！一覺到天亮！</span>
+                    </div>
+                </div>
+                <div class="option-btn" onclick="app.recordStatus(4)">
+                    <div class="icon">💧</div>
+                    <div class="option-text">
+                        <h4>有尿床 / 沒起床尿尿</h4>
+                        <span>獲得 0 分。今晚再接再厲！</span>
+                    </div>
+                </div>
+                <div class="option-btn delete-option" onclick="app.deleteRecord()" style="margin-top: 10px; border-style: dashed; opacity: 0.8;">
+                    <div class="icon">🗑️</div>
+                    <div class="option-text">
+                        <h4>刪除資料 / 清除紀錄</h4>
+                        <span>誤點到日期時，可點此清除</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reward Popup -->
+    <div id="reward-popup" class="reward-popup">
+        <div style="font-size: 50px;">🏆</div>
+        <h3>超厲害！</h3>
+        <p>達成連續 3 天無尿床！</p>
+        <button class="btn" onclick="app.closeReward()">太棒了！</button>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
